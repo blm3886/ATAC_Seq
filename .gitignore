@@ -9,7 +9,7 @@
 
 # 3. ...and keep these file types
 !.gitignore
-!README.md
+!*.md
 !samples.tsv
 !*.R
 !*.Rmd
