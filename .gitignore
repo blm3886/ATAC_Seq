@@ -17,6 +17,11 @@
 !*.py
 !*.ipynb
 
+# results: figures and small summary tables
+!*.png
+!*.pdf
+!*.csv
+
 # never track these folders (big data / symlinks / temp)
 macs2_temp/
 *_cellranger/

@@ -1,0 +1,9 @@
+"cutoff_type","min_UMIs","barcodes_passing"
+"fixed",200,75975
+"fixed",300,75944
+"fixed",500,75899
+"fixed",750,75715
+"fixed",1000,74997
+"inflection",329,75934
+"knee",1302.56072540971,66931
+"Cell Ranger",1593,44964

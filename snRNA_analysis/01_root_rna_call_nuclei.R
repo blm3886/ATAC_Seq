@@ -94,8 +94,8 @@ look_at_replicate <- function(rep_name, cellranger_folder) {
 
   rank_plot <- ggplot(rank_data, aes(x = rank, y = total_umis)) +
     geom_point(size = 0.3) +
-    scale_x_log10() +
-    scale_y_log10() +
+    scale_x_log10(labels = scales::comma) +   # show 1,000 instead of 1e+03
+    scale_y_log10(labels = scales::comma) +
     geom_hline(yintercept = knee, colour = "blue", linetype = "dashed") +
     geom_hline(yintercept = inflection, colour = "darkgreen", linetype = "dashed") +
     geom_hline(yintercept = cellranger_cutoff, colour = "red", linetype = "dashed") +
@@ -119,8 +119,8 @@ look_at_replicate <- function(rep_name, cellranger_folder) {
 
   scatter_plot <- ggplot(scatter_data, aes(x = umis, y = genes, colour = called_by_cellranger)) +
     geom_point(size = 0.3, alpha = 0.5) +
-    scale_x_log10() +
-    scale_y_log10() +
+    scale_x_log10(labels = scales::comma) +   # show 1,000 instead of 1e+03
+    scale_y_log10(labels = scales::comma) +
     scale_colour_manual(values = c("FALSE" = "grey50", "TRUE" = "red")) +
     labs(
       title = paste("Root snRNA", rep_name, "- genes vs UMIs"),
