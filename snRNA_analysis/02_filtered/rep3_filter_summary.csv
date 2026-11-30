@@ -1,0 +1,7 @@
+"step","barcodes"
+"barcodes with at least 1 UMI",2128418
+"removed: fewer than 1000 UMIs",2053421
+"removed: more than 20000 UMIs",51
+"KEPT",74946
+"kept AND called by Cell Ranger",5985
+"Cell Ranger called in total",6036
