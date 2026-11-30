@@ -1,0 +1,24 @@
+# Only code and small text files go into git. Data (FASTQ, .sra, BAM, .rds,
+# fragments, Cell Ranger outputs, plots) stays on the server.
+
+# 1. ignore everything...
+*
+
+# 2. ...but still look inside folders
+!*/
+
+# 3. ...and keep these file types
+!.gitignore
+!README.md
+!samples.tsv
+!*.R
+!*.Rmd
+!*.sh
+!*.py
+!*.ipynb
+
+# never track these folders (big data / symlinks / temp)
+macs2_temp/
+*_cellranger/
+paper_GEO/
+logs/
