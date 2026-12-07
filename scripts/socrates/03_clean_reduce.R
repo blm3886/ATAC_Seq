@@ -27,7 +27,9 @@ name   <- paste0(tissue, "_", rep)
 work_folder <- file.path("/data2/bfernando/ATAC_Seq/scATAC", tissue, rep, "socrates")
 setwd(work_folder)
 
-cellranger_table <- file.path("..", paste0(name, "_cellranger"), "outs", "singlecell.csv")
+# full path (not "../"): the socrates folder can be a link to /data1, where "../" leads elsewhere
+cellranger_table <- file.path("/data2/bfernando/ATAC_Seq/scATAC", tissue, rep,
+                              paste0(name, "_cellranger"), "outs", "singlecell.csv")
 matrix_file      <- paste0(name, ".socrates_matrix.rds")
 
 

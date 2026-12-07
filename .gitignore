@@ -27,3 +27,6 @@ macs2_temp/
 *_cellranger/
 paper_GEO/
 logs/
+
+# personal/local notes (never pushed)
+checklist/
