@@ -27,7 +27,9 @@ name   <- paste0(tissue, "_", rep)
 work_folder <- file.path("/data2/bfernando/ATAC_Seq/scATAC", tissue, rep, "socrates")
 setwd(work_folder)
 
-cellranger_table <- file.path("..", paste0(name, "_cellranger"), "outs", "singlecell.csv")
+# full path (not "../"): the socrates folder can be a link to /data1, where "../" leads elsewhere
+cellranger_table <- file.path("/data2/bfernando/ATAC_Seq/scATAC", tissue, rep,
+                              paste0(name, "_cellranger"), "outs", "singlecell.csv")
 matrix_file      <- paste0(name, ".socrates_matrix.rds")
 
 
@@ -103,9 +105,10 @@ soc <- projectUMAP(soc, metric = "correlation", k.near = 15)
 
 
 # ---------- 6. remove doublets ----------
-# threads = 4: with more threads some workers failed silently
+# threads = 2: every thread holds its own copy of the data
+#   (4 threads used ~370 GB for a Nodule sample and filled the server's memory; 2 threads use about half)
 
-soc <- detectDoublets(soc, threads = 4)
+soc <- detectDoublets(soc, threads = 2)
 soc <- filterDoublets(soc, filterRatio = 1.0, removeDoublets = TRUE)
 print(paste("Nuclei after doublet removal:", ncol(soc$counts)))
 
