@@ -45,8 +45,8 @@ dir.create(file.path(output_folder, "piece_counts"), recursive = TRUE, showWarni
 gene_file   <- file.path(project_folder, "reference", "Wm82a6_phytozome.Chr.gene.gff3")
 genome_file <- file.path(project_folder, "reference", "Gmax_Wm82a6.withOrganelles.fasta.fai")
 
-upstream_edges   <- c(0, 500, 1000, 2000, 3000, 5000, 10000)   # ring borders upstream of the gene start (bp)
-downstream_edges <- c(0, 1000, 2000, 5000, 10000)              # ring borders downstream of the gene end (bp)
+upstream_edges   <- c(0, 500, 1000, 2000, 3000, 5000, 10000)   #  borders upstream of the gene start (bp)
+downstream_edges <- c(0, 1000, 2000, 5000, 10000)              #  borders downstream of the gene end (bp)
 decay_bp         <- 5000   # distance-weighted model: weight halves roughly every 3.5 kb (weight = exp(-distance / 5000))
 neighbour_bp     <- 3000   # a gene is "isolated" if no other gene lies within 3 kb upstream
 cores            <- 6      # pieces are counted in parallel
@@ -66,7 +66,7 @@ seqlengths(genes) <- genome$V2[match(seqlevels(genes), genome$V1)]
 
 # ---------- 2. cut the DNA into pieces ----------
 
-# a ring upstream of the gene start, from "from_bp" to "to_bp" away
+# a cut upstream of the gene start, from "from_bp" to "to_bp" away
 # (promoters() and resize() know which side is upstream from the strand)
 upstream_ring <- function(from_bp, to_bp) {
   ring <- suppressWarnings(promoters(genes, upstream = to_bp, downstream = 0))  # the whole stretch before the gene start
@@ -111,7 +111,7 @@ print(paste("ATAC nuclei used:", nrow(atac_nuclei), "in", length(cell_types), "c
 # library size per cell type: all Tn5 cuts of its nuclei (the same for every model, so models are comparable)
 merged_nuclei <- read.csv(file.path(project_folder, "scATAC", tissue, "merged", "nuclei_table.csv"))
 atac_nuclei$total_cuts <- merged_nuclei$total[match(atac_nuclei$nucleus, merged_nuclei$cellID)]
-library_size <- tapply(atac_nuclei$total_cuts, atac_nuclei$cell_type, sum)[cell_types]
+library_size <- as.vector(tapply(atac_nuclei$total_cuts, atac_nuclei$cell_type, sum)[cell_types])
 
 
 # ---------- 4. count fragments in each piece, per cell type ----------
@@ -137,16 +137,48 @@ count_piece <- function(regions) {
                                 levels = cell_types)
     membership <- sparse.model.matrix(~ 0 + nucleus_cell_type)      # nuclei x cell types (1 = belongs)
     summed <- as.matrix(counts %*% membership)
+    summed <- summed[!is.na(rownames(summed)), , drop = FALSE]     # skip rows without a gene name
 
     per_cell_type[rownames(summed), ] <- per_cell_type[rownames(summed), ] + summed
   }
   per_cell_type
 }
 
-piece_counts <- mclapply(pieces, count_piece, mc.cores = cores)
+piece_file <- function(piece_name) file.path(output_folder, "piece_counts", paste0(piece_name, ".csv"))
 
-for (piece_name in names(piece_counts)) {
-  write.csv(piece_counts[[piece_name]], file.path(output_folder, "piece_counts", paste0(piece_name, ".csv")))
+# put a table into the full gene list (genes whose slice fell off the chromosome end get 0),
+# so every piece has exactly the same rows and pieces can be added together
+all_genes <- function(counts) {
+  full <- matrix(0, nrow = length(genes), ncol = length(cell_types),
+                 dimnames = list(names(genes), cell_types))
+  shared <- intersect(rownames(counts), names(genes))
+  full[shared, ] <- counts[shared, cell_types]
+  full
+}
+
+# pieces already counted in an earlier run are read from their file (saves a lot of time)
+piece_counts <- list()
+for (piece_name in names(pieces)) {
+  if (file.exists(piece_file(piece_name))) {
+    saved <- as.matrix(read.csv(piece_file(piece_name), row.names = 1, check.names = FALSE))
+    piece_counts[[piece_name]] <- all_genes(saved)
+  }
+}
+
+# count the missing pieces, several at the same time
+pieces_to_count <- setdiff(names(pieces), names(piece_counts))
+print(paste("Pieces to count:", length(pieces_to_count)))
+new_counts <- mclapply(pieces[pieces_to_count], count_piece, mc.cores = cores)
+
+for (piece_name in pieces_to_count) {
+  result <- new_counts[[piece_name]]
+  # a parallel worker can die without an error message: count that piece again, on its own
+  if (!is.matrix(result)) {
+    print(paste("Parallel counting failed for", piece_name, "- counting it again"))
+    result <- count_piece(pieces[[piece_name]])
+  }
+  piece_counts[[piece_name]] <- all_genes(result)
+  write.csv(piece_counts[[piece_name]], piece_file(piece_name))
 }
 
 
