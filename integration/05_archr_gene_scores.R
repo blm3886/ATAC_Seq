@@ -75,7 +75,8 @@ chromosome_sizes <- GRanges(fai$V1, IRanges(1, fai$V2))
 
 # ArchR normally builds this from a BSgenome package; soybean has none, so we build it by hand.
 # No blacklist exists for soybean, so the blacklist is empty.
-genome_annotation <- SimpleList(genome     = "Wm82a6",
+# genome = "nullGenome" tells ArchR there is no BSgenome (only motif/peak functions need one).
+genome_annotation <- SimpleList(genome     = "nullGenome",
                                 chromSizes = chromosome_sizes,
                                 blacklist  = GRanges())
 
