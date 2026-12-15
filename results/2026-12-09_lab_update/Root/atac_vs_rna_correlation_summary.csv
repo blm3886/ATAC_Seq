@@ -1,0 +1,5 @@
+"group","correlation.genes","correlation.median","correlation.fraction_above_0.5"
+"other expressed genes",15758,0.25,0.2
+"random baseline (shuffled)",1499,-0.01,0.02
+"variable genes (held out)",1499,0.4,0.34
+"variable genes, TFs only",58,0.43,0.41
